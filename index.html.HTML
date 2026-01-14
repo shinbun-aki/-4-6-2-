@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>第4回6-2クイズ大会</title>
+    <style>
+        :root { --primary: #059669; }
+        body { font-family: "Yu Mincho", serif; background: var(--primary); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; width: 400px; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 18px; }
+        .success-msg { color: var(--primary); font-weight: bold; display: none; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="color: var(--primary);">第4回6-2クイズ大会</h2>
+    
+    <div id="setup">
+        <select id="user-no">
+            <option value="" disabled selected>出席番号を選択</option>
+            <script>for(let i=1; i<=32; i++) { document.write(`<option value="${i}">${i}番</option>`); }</script>
+        </select>
+        <button class="btn" onclick="start()">スタート！</button>
+    </div>
+
+    <div id="quiz" style="display:none;">
+        <p id="q-text" style="font-weight:bold;">Q. お風呂で最初に出すのは？</p>
+        <input type="text" id="ans-input" placeholder="答えを入力">
+        <button class="btn" onclick="saveAnswer()">回答を保存する</button>
+        <p id="msg" class="success-msg">回答ファイルを作成しました！</p>
+    </div>
+</div>
+
+<script>
+    function start() {
+        if(!document.getElementById('user-no').value) return alert("番号を選んでね");
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+    }
+
+    function saveAnswer() {
+        const no = document.getElementById('user-no').value;
+        const ans = document.getElementById('ans-input').value;
+        if(!ans) return alert("答えを書いてね");
+
+        // Excelで開ける「CSV形式」のデータを作る
+        const content = `出席番号,回答\n${no},${ans}`;
+        const blob = new Blob([content], { type: 'text/csv' });
+        
+        // ファイルを自動でダウンロードさせる魔法
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `answer_${no}.csv`; // ファイル名（answer_1.csvなど）
+        link.click();
+
+        document.getElementById('msg').style.display = 'block';
+        alert("回答を保存しました！ダウンロードフォルダを確認して、先生や新聞係に送ってください。");
+    }
+</script>
+</body>
+</html>
